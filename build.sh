@@ -1384,7 +1384,7 @@ EOF
       info "兼容修复: trace.h 使用 legacy trace_recursion 占位变量"
     fi
   fi
-  [ "$n" -gt 0 ] && info "兼容修复: 补 UFS/proc_ops/MTK 私有头桩并跳过缺失私有对象 ($n 处)"
+    if [ -f drivers/misc/mediatek/sensors-1.0/accelerometer/accelhub/accelhub.c ] && grep -q 'SCP_power_monitor.h' drivers/misc/mediatek/sensors-1.0/accelerometer/accelhub/accelhub.c && ! find drivers/misc/mediatek/sensors-1.0/accelerometer/accelhub drivers/misc/mediatek/sensors-1.0/accelerometer/inc drivers/misc/mediatek/sensors-1.0/hwmon/include drivers/misc/mediatek/sensors-1.0/sensorHub/inc_v1 drivers/misc/mediatek/scp -name SCP_power_monitor.h -print -quit 2>/dev/null | grep -q .; then sed -i -E '/accelhub\.o/s@^[[:space:]]*@# suki-builder: unavailable private SCP power-monitor ABI; @' drivers/misc/mediatek/sensors-1.0/accelerometer/accelhub/Makefile || true; n=$((n+1)); fi; [ "$n" -gt 0 ] && info "兼容修复:补UFS/proc_ops/MTK私有头桩并跳过缺失私有对象 ($n处)"
 }
 
 fix_mtk_disp_arr_stub() {
