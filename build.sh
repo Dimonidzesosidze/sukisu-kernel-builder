@@ -1260,7 +1260,7 @@ EOF
   done
   # staging/nanohub 也可能由父级 Makefile 强制聚合；清空整个私有 nanohub 子树，并从所有父级聚合入口移除 nanohub/，避免孤立 built-in.o。
   for _pm in $(find -L drivers/staging -type f \( -name 'Makefile' -o -name 'Kbuild' \) -print 2>/dev/null); do
-    sed -i -E '/^[[:space:]]*#/! /nanohub/ s@^@# suki-builder: unavailable nanohub ABI; @' "$_pm" || true
+    sed -i -E '/^[[:space:]]*#/!{ /nanohub/ s@^@# suki-builder: unavailable nanohub ABI; @; }' "$_pm" || true
   done
   for _sf in $(find -L drivers/staging -type f -name 'Makefile' -print 2>/dev/null); do
     if [[ "$_sf" == */nanohub/* || "$_sf" == */nanohub/Makefile ]] && grep -qE 'nanohub|subdir-[ym]|obj-[ym]' "$_sf" 2>/dev/null; then
@@ -1270,11 +1270,11 @@ EOF
   done
   # 全树移除 nanohub/sensorHub 聚合入口；厂商树可能在 drivers/Makefile 或中间 Kbuild 重新引入，避免孤立 built-in.o。
   for _pm in $(find -L drivers -type f \( -name 'Makefile' -o -name 'Kbuild' \) -print 2>/dev/null); do
-    sed -i -E '/^[[:space:]]*#/! /nanohub|sensorHub/ s@^@# suki-builder: unavailable private hub ABI; @' "$_pm" || true
+    sed -i -E '/^[[:space:]]*#/!{ /nanohub|sensorHub/ s@^@# suki-builder: unavailable private hub ABI; @; }' "$_pm" || true
   done
   # 传感器 SCP_nanoHub 依赖缺失的 SCP_IPI 私有枚举/类型；整目录跳过，并移除 sensorHub 父级聚合，避免孤立 built-in.o。
   for _sm in $(find -L drivers/misc/mediatek/sensors-1.0 -type f \( -name 'Makefile' -o -name 'Kbuild' \) -print 2>/dev/null); do
-    sed -i -E '/^[[:space:]]*#/! /sensorHub/ s@^@# suki-builder: unavailable sensorHub ABI; @' "$_sm" || true
+    sed -i -E '/^[[:space:]]*#/!{ /sensorHub/ s@^@# suki-builder: unavailable sensorHub ABI; @; }' "$_sm" || true
   done
   for _sf in $(find -L drivers/misc/mediatek -type f -name 'Makefile' -print 2>/dev/null); do
     if [[ "$_sf" == */SCP_nanoHub/* || "$_sf" == */sensorHub/* ]] && grep -qE 'SCP_nanoHub|scp.*nano|subdir-[ym]' "$_sf" 2>/dev/null; then
@@ -1315,7 +1315,7 @@ EOF
       *)
         # Parent video Kbuild files may re-add disabled color20/dispsys directories.
         if grep -qE '(^|[[:space:]])(color20|mt6765/dispsys|mt6768/dispsys)(/|[[:space:]]|$)' "$_vf" 2>/dev/null; then
-          sed -i -E '/^[[:space:]]*#/! /(color20|mt6765\/dispsys|mt6768\/dispsys)/ s@^@# suki-builder: unavailable private display ABI; @' "$_vf" || true
+          sed -i -E '/^[[:space:]]*#/!{ /(color20|mt6765\/dispsys|mt6768\/dispsys)/ s@^@# suki-builder: unavailable private display ABI; @; }' "$_vf" || true
           n=$((n+1))
         fi
         ;;
@@ -1335,7 +1335,7 @@ EOF
   done
   # 全树清除 MASP 私有聚合入口，避免禁用对象后父级仍引用 masp/built-in.o。
   for _mm in $(find -L drivers/misc/mediatek -type f \( -name 'Makefile' -o -name 'Kbuild' \) -print 2>/dev/null); do
-    sed -i -E '/^[[:space:]]*#/! /masp|asfv2|sec_boot/ s@^@# suki-builder: unavailable private MASP ABI; @' "$_mm" || true
+    sed -i -E '/^[[:space:]]*#/!{ /masp|asfv2|sec_boot/ s@^@# suki-builder: unavailable private MASP ABI; @; }' "$_mm" || true
   done
   # MTK MASP 安全启动依赖未公开 SEC_ASSERT 宏/实现；跳过该私有对象而不伪造安全 ABI。
   for _mf in $(find -L drivers/misc/mediatek -type f -name 'Makefile' -print 2>/dev/null); do
@@ -1367,7 +1367,7 @@ EOF
   # 父级 drivers/misc/mediatek Makefile 可能通过 subdir-y 重新进入 performance；同时处理 Makefile/Kbuild。
   if [ -f include/linux/sched.h ] && ! grep -qE '(unsigned int|u32|int)[[:space:]]+trace_recursion[[:space:]]*;' include/linux/sched.h; then
     for _pf in $(grep -RIl -E 'performance|perf_common|(^|/)sched(/|$)' --include='Makefile' --include='Kbuild' drivers/misc/mediatek 2>/dev/null); do
-      sed -i -E '/^[[:space:]]*#/! /(performance|perf_common)/ s@^@# suki-builder: disable legacy trace parent; @' "$_pf" || true
+      sed -i -E '/^[[:space:]]*#/!{ /(performance|perf_common)/ s@^@# suki-builder: disable legacy trace parent; @; }' "$_pf" || true
     done
     # 某些厂商 Kbuild 用变量展开绕过父级屏蔽；将这些私有目录源码变为空对象，避免进入 kernel/trace/trace.h。
     for _src in $(find -L drivers/misc/mediatek -type f \( -path '*/performance/*' -o -path '*/perf_common/*' -o -path '*/sched/*' -o -path '*/task_turbo/*' \) 2>/dev/null | grep -E '\.(c|h)$' || true); do
