@@ -2100,14 +2100,14 @@ make_config() {
   case "$DEFCONFIG" in
     *consolidate.config|*_QGKI.config|*_GKI.config|*.fragment) is_fragment=1 ;;
   esac
-  if [ "$cfg_lines" -gt 0 ] && [ "$cfg_lines" -lt 200 ]; then
+  if [ "$cfg_lines" -gt 0 ] && [ "$cfg_lines" -lt 200 ] && [[ "$SEL_REPO" != *MoonLightKernel_xiaomi_heat_fire* || "$DEFCONFIG" != *heat_defconfig ]]; then
     is_fragment=1
   fi
   # 部分厂商"片段"比较大 (如 blue_defconfig 321 个 CONFIG 行), 但缺少基础核心项
   # (SELinux/ARM64/网络栈), 而树里带 gki_defconfig (厂家构建脚本的合并基线) —— 这类
   # 必须按片段合并, 否则 make <name>_defconfig 会得到缺失 SELinux 的配置,
   # 后续 KSU 的 sepolicy.h → security/selinux/include/security.h 链因 flask.h 未生成而断掉 (run #35/#36)。
-  if [ "$is_fragment" = 0 ] && [ "$cfg_lines" -ge 200 ] && [ "$cfg_lines" -lt 400 ] \
+  if [[ "$SEL_REPO" != *MoonLightKernel_xiaomi_heat_fire* || "$DEFCONFIG" != *heat_defconfig ]] && [ "$is_fragment" = 0 ] && [ "$cfg_lines" -ge 200 ] && [ "$cfg_lines" -lt 400 ] \
      && [ -f arch/arm64/configs/gki_defconfig ] \
      && ! grep -q '^CONFIG_SECURITY_SELINUX=y' "arch/arm64/configs/$DEFCONFIG" 2>/dev/null; then
     is_fragment=1
