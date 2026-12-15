@@ -2179,6 +2179,12 @@ make_config() {
     fi
   fi
   [ -f "$OUT_DIR/.config" ] || die_log "$LOG_FILE" "未生成 $OUT_DIR/.config"
+    # MoonLight heat_defconfig needs fair group scheduling for sched_entity.my_q.
+  if [[ "$SEL_REPO" == *MoonLightKernel_xiaomi_heat_fire* && "$DEFCONFIG" == *heat_defconfig ]]; then
+    info "MoonLight heat: enable required cgroup fair scheduling config"
+    $SC -e CGROUPS -e CGROUP_SCHED -e FAIR_GROUP_SCHED || true
+  fi
+
   info "启用 SukiSU 相关配置 (scripts/config) ..."
   if [ "$KSU_BRANCH" = builtin ]; then
     # builtin: KSU 是 bool (KSU_MODE 已被强制为 y); 依赖 SECURITY_SELINUX;
