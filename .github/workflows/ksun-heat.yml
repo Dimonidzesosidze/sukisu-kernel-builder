@@ -28,6 +28,18 @@ jobs:
           chmod 755 /usr/local/bin/mkdtboimg
           python3 /usr/local/bin/mkdtboimg --help >/dev/null
 
+      - name: Fix empty DTBO list handling
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          script = Path("kernel/build.sh")
+          source = script.read_text()
+          old = "((${#overlays[@]})) || return"
+          if source.count(old) != 1:
+              raise SystemExit("Expected build_dtbo_image guard was not found exactly once")
+          script.write_text(source.replace(old, "((${#overlays[@]})) || return 0"))
+          PY
+
       - name: Build heat with integrated KernelSU-Next
         working-directory: kernel
         run: |
