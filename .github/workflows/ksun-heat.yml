@@ -27,7 +27,20 @@ jobs:
 
       - name: Build heat with integrated KernelSU-Next
         working-directory: kernel
-        run: ./build.sh heat --auto --azip --jobs 2 --lang=ru
+        run: |
+          set -euxo pipefail
+          ls -l build.sh
+          bash -n build.sh
+          bash -x ./build.sh heat --auto --azip --jobs 2 --lang=ru 2>&1 | tee ../build-native.log
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoonLight-KSU-heat-build-log
+          path: build-native.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload AnyKernel package
         uses: actions/upload-artifact@v4
