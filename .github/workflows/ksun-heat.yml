@@ -40,6 +40,29 @@ jobs:
           script.write_text(source.replace(old, "((${#overlays[@]})) || return 0"))
           PY
 
+      - name: Use Redmi 12 panel config for the heat alias
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("kernel/arch/arm64/configs/fire_defconfig")
+          target = Path("kernel/arch/arm64/configs/heat_defconfig")
+          config = source.read_text()
+          marker = 'CONFIG_ARCH_MTK_PROJECT="fire"'
+          if config.count(marker) != 1:
+              raise SystemExit("Expected Redmi 12 project marker was not found exactly once")
+          config = config.replace(marker, 'CONFIG_ARCH_MTK_PROJECT="heat"', 1)
+          required = (
+              'CONFIG_LCM_HEIGHT="2460"',
+              'CONFIG_LCM_WIDTH="1080"',
+              "dsi_panel_m19a_42_03_0d_dsc_vdo",
+          )
+          missing = [item for item in required if item not in config]
+          if missing:
+              raise SystemExit(f"Redmi 12 display config is missing: {missing}")
+          target.write_text(config)
+          print("Mapped Redmi 12 fire panel config onto heat build target")
+          PY
+
       - name: Build heat with integrated KernelSU-Next
         working-directory: kernel
         run: |
