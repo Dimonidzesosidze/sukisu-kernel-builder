@@ -29,6 +29,7 @@ jobs:
         working-directory: kernel
         run: |
           set -euxo pipefail
+          mkdir -p "$HOME/.cache/android-kernel-toolchains"
           ls -l build.sh
           bash -n build.sh
           bash -x ./build.sh heat --auto --azip --jobs 2 --lang=ru 2>&1 | tee ../build-native.log
