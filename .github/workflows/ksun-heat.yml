@@ -2,6 +2,9 @@ name: KernelSU-Next Legacy Build (Redmi 12 heat)
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/ksun-heat.yml
 
 permissions:
   contents: read
