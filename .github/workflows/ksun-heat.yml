@@ -1,0 +1,38 @@
+name: KernelSU-Next Legacy Build (Redmi 12 heat)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    steps:
+      - name: Checkout device kernel tree
+        uses: actions/checkout@v4
+        with:
+          repository: 1VicTim1/MoonLightKernel_xiaomi_heat_fire
+          ref: 98ad7294b16aee843c99f95246d3da17afeecb89
+          path: kernel
+
+      - name: Install mkdtboimg from AOSP
+        run: |
+          set -euo pipefail
+          { printf '#!/usr/bin/env python3\n'; curl -fsSL 'https://android.googlesource.com/platform/system/libufdt/+/refs/heads/main/utils/src/mkdtboimg.py?format=TEXT' | base64 -d; } > /usr/local/bin/mkdtboimg
+          chmod 755 /usr/local/bin/mkdtboimg
+          python3 /usr/local/bin/mkdtboimg --help >/dev/null
+
+      - name: Build heat with integrated KernelSU-Next
+        working-directory: kernel
+        run: ./build.sh heat --auto --azip --jobs 2 --lang=ru
+
+      - name: Upload AnyKernel package
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoonLight-KSU-heat
+          path: kernel/dist/*-AnyKernel3.zip
+          if-no-files-found: error
+          retention-days: 7
